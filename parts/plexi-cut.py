@@ -32,14 +32,15 @@ import math
 tool_dia = 4.0
 tool_r = tool_dia / 2.0
 
-feed_xy = 500           # mm/min
-feed_z = 100            # mm/min
+feed_xy = 500  # mm/min
+feed_z = 100  # mm/min
 spindle_rpm = 15000
-safe_z = 15.0           # mm
-depth_per_pass = 0.25   # mm — clean finish in plexiglass
-extra_depth = 0.5       # mm — cut well past material on final pass
-plexi_thickness = 2.0   # mm
+safe_z = 15.0  # mm
+depth_per_pass = 0.25  # mm — clean finish in plexiglass
+extra_depth = 0.5  # mm — cut well past material on final pass
+plexi_thickness = 2.0  # mm
 total_depth = plexi_thickness + extra_depth
+
 
 def through_depths():
     """Z depths for through-cuts: regular passes then final deep cut.
@@ -51,6 +52,7 @@ def through_depths():
         depths.append(z)
     depths.append(-total_depth)
     return depths
+
 
 # Part dimensions
 led_ring_od = 24.0
@@ -66,19 +68,25 @@ display_step_h = 36.3
 lightpipe_d = 6.0
 
 # Spacing (must account for tool radius on external contours)
-part_gap = 10.0         # mm between part edges (includes tool clearance)
+part_gap = 10.0  # mm between part edges (includes tool clearance)
 
 
 def parse_args():
     p = argparse.ArgumentParser(description="Plexiglass parts G-code")
-    p.add_argument("--rings", type=int, default=1,
-                   help="Number of LED rings (default: 1)")
-    p.add_argument("--windows", type=int, default=1,
-                   help="Number of display windows (default: 1)")
-    p.add_argument("--discs", type=int, default=1,
-                   help="Number of light pipe discs (default: 1)")
-    p.add_argument("--production", action="store_true",
-                   help="Production quantities: 8 rings, 2 windows, 2 discs")
+    p.add_argument(
+        "--rings", type=int, default=1, help="Number of LED rings (default: 1)"
+    )
+    p.add_argument(
+        "--windows", type=int, default=1, help="Number of display windows (default: 1)"
+    )
+    p.add_argument(
+        "--discs", type=int, default=1, help="Number of light pipe discs (default: 1)"
+    )
+    p.add_argument(
+        "--production",
+        action="store_true",
+        help="Production quantities: 8 rings, 2 windows, 2 discs",
+    )
     return p.parse_args()
 
 
@@ -86,12 +94,15 @@ def parse_args():
 
 lines = []
 
+
 def emit(line=""):
     lines.append(line)
+
 
 def rapid_to(x, y):
     emit(f"G0 Z{safe_z}")
     emit(f"G0 X{x:.3f} Y{y:.3f}")
+
 
 def circle_at(cx, cy, diameter, depth):
     """Cut a circular internal contour to depth."""
@@ -120,6 +131,7 @@ def circle_at(cx, cy, diameter, depth):
     # Spring pass
     emit(f"G2 X{start_x:.3f} Y{cy:.3f} I{-cut_r:.3f} J0 F{feed_xy}")
     emit(f"G0 Z{safe_z}")
+
 
 def rect_at(cx, cy, width, height, depth):
     """Cut a rectangular contour to depth."""

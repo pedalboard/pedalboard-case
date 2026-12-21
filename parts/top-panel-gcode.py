@@ -26,67 +26,162 @@ from panel_coords import load_coords, cnc_coords
 
 # === PARAMETERS ===
 
+
 def parse_args():
-    p = argparse.ArgumentParser(description="Pedalboard case top panel G-code generator")
+    p = argparse.ArgumentParser(
+        description="Pedalboard case top panel G-code generator"
+    )
 
     # Tool
-    p.add_argument("--tool-dia", type=float, default=4.0,
-                   help="Endmill diameter in mm (default: 4.0)")
+    p.add_argument(
+        "--tool-dia",
+        type=float,
+        default=4.0,
+        help="Endmill diameter in mm (default: 4.0)",
+    )
 
     # Feeds & speeds
-    p.add_argument("--feed-xy", type=float, default=300,
-                   help="Cutting feed rate XY in mm/min (default: 300)")
-    p.add_argument("--feed-z", type=float, default=100,
-                   help="Plunge feed rate Z in mm/min (default: 100)")
-    p.add_argument("--spindle-rpm", type=int, default=10000,
-                   help="Spindle speed in RPM (default: 10000)")
+    p.add_argument(
+        "--feed-xy",
+        type=float,
+        default=300,
+        help="Cutting feed rate XY in mm/min (default: 300)",
+    )
+    p.add_argument(
+        "--feed-z",
+        type=float,
+        default=100,
+        help="Plunge feed rate Z in mm/min (default: 100)",
+    )
+    p.add_argument(
+        "--spindle-rpm",
+        type=int,
+        default=10000,
+        help="Spindle speed in RPM (default: 10000)",
+    )
 
     # Depths
-    p.add_argument("--stock-thickness", type=float, default=3.5,
-                   help="Case wall thickness in mm (default: 3.5)")
-    p.add_argument("--depth-per-pass", type=float, default=0.3,
-                   help="Depth of cut per pass in mm (default: 0.3)")
-    p.add_argument("--extra-depth", type=float, default=0.2,
-                   help="Extra depth below stock for clean through-cut (default: 0.2)")
+    p.add_argument(
+        "--stock-thickness",
+        type=float,
+        default=3.5,
+        help="Case wall thickness in mm (default: 3.5)",
+    )
+    p.add_argument(
+        "--depth-per-pass",
+        type=float,
+        default=0.3,
+        help="Depth of cut per pass in mm (default: 0.3)",
+    )
+    p.add_argument(
+        "--extra-depth",
+        type=float,
+        default=0.2,
+        help="Extra depth below stock for clean through-cut (default: 0.2)",
+    )
 
     # Heights
-    p.add_argument("--safe-z", type=float, default=5.0,
-                   help="Safe Z height for rapids (default: 5.0)")
-    p.add_argument("--retract-z", type=float, default=1.0,
-                   help="Retract Z between passes (default: 1.0)")
+    p.add_argument(
+        "--safe-z",
+        type=float,
+        default=5.0,
+        help="Safe Z height for rapids (default: 5.0)",
+    )
+    p.add_argument(
+        "--retract-z",
+        type=float,
+        default=1.0,
+        help="Retract Z between passes (default: 1.0)",
+    )
 
     # Geometry overrides
-    p.add_argument("--button-dia", type=float, default=22.3,
-                   help="Button/encoder hole diameter (default: 22.3)")
-    p.add_argument("--display-w", type=float, default=42.5,
-                   help="Display cutout width (default: 42.5)")
-    p.add_argument("--display-h", type=float, default=36.7,
-                   help="Display cutout height (default: 36.7)")
-    p.add_argument("--display-recess-w", type=float, default=44.5,
-                   help="Display recess width for flush window (default: 44.5)")
-    p.add_argument("--display-recess-h", type=float, default=38.7,
-                   help="Display recess height for flush window (default: 38.7)")
-    p.add_argument("--button-recess-dia", type=float, default=24.0,
-                   help="Button LED ring recess diameter (default: 24.0)")
-    p.add_argument("--recess-depth", type=float, default=1.0,
-                   help="Recess depth for flush-mount parts (default: 1.0)")
-    p.add_argument("--lightpipe-dia", type=float, default=6.0,
-                   help="Light pipe hole diameter (default: 6.0)")
-    p.add_argument("--bezel-hole-dia", type=float, default=4.0,
-                   help="Bezel mounting hole diameter (default: 4.0)")
-    p.add_argument("--coords", type=str, default=None,
-                   help="Path to top-panel-coords.json (default: auto-detect)")
-    p.add_argument("--origin", type=str, default="center", choices=["corner", "center"],
-                   help="Origin mode: 'center' (probe both sides) or 'corner' (front-left) (default: center)")
-    p.add_argument("--angle", type=float, default=0.0,
-                   help="Fixture rotation angle in degrees CCW (default: 0.0). "
-                        "Measure by probing two points on the same edge: "
-                        "angle = atan2(y2-y1, x2-x1) in degrees.")
-    p.add_argument("--z-offsets", type=str, default=None,
-                   help="JSON file with per-feature Z offsets from probe-setup.py. "
-                        "Compensates for surface curvature on cast cases.")
-    p.add_argument("--displays-only", action="store_true",
-                   help="Only generate display recesses and cutouts (for rework).")
+    p.add_argument(
+        "--button-dia",
+        type=float,
+        default=22.3,
+        help="Button/encoder hole diameter (default: 22.3)",
+    )
+    p.add_argument(
+        "--display-w",
+        type=float,
+        default=42.5,
+        help="Display cutout width (default: 42.5)",
+    )
+    p.add_argument(
+        "--display-h",
+        type=float,
+        default=36.7,
+        help="Display cutout height (default: 36.7)",
+    )
+    p.add_argument(
+        "--display-recess-w",
+        type=float,
+        default=44.5,
+        help="Display recess width for flush window (default: 44.5)",
+    )
+    p.add_argument(
+        "--display-recess-h",
+        type=float,
+        default=38.7,
+        help="Display recess height for flush window (default: 38.7)",
+    )
+    p.add_argument(
+        "--button-recess-dia",
+        type=float,
+        default=24.0,
+        help="Button LED ring recess diameter (default: 24.0)",
+    )
+    p.add_argument(
+        "--recess-depth",
+        type=float,
+        default=1.0,
+        help="Recess depth for flush-mount parts (default: 1.0)",
+    )
+    p.add_argument(
+        "--lightpipe-dia",
+        type=float,
+        default=6.0,
+        help="Light pipe hole diameter (default: 6.0)",
+    )
+    p.add_argument(
+        "--bezel-hole-dia",
+        type=float,
+        default=4.0,
+        help="Bezel mounting hole diameter (default: 4.0)",
+    )
+    p.add_argument(
+        "--coords",
+        type=str,
+        default=None,
+        help="Path to top-panel-coords.json (default: auto-detect)",
+    )
+    p.add_argument(
+        "--origin",
+        type=str,
+        default="center",
+        choices=["corner", "center"],
+        help="Origin mode: 'center' (probe both sides) or 'corner' (front-left) (default: center)",
+    )
+    p.add_argument(
+        "--angle",
+        type=float,
+        default=0.0,
+        help="Fixture rotation angle in degrees CCW (default: 0.0). "
+        "Measure by probing two points on the same edge: "
+        "angle = atan2(y2-y1, x2-x1) in degrees.",
+    )
+    p.add_argument(
+        "--z-offsets",
+        type=str,
+        default=None,
+        help="JSON file with per-feature Z offsets from probe-setup.py. "
+        "Compensates for surface curvature on cast cases.",
+    )
+    p.add_argument(
+        "--displays-only",
+        action="store_true",
+        help="Only generate display recesses and cutouts (for rework).",
+    )
 
     return p.parse_args()
 
@@ -96,10 +191,12 @@ def parse_args():
 # Origin: front-left corner of case top flat surface.
 # All coordinates computed by panel_coords.cnc_coords().
 
+
 def load_positions(coords_path=None, origin="center", angle_deg=0.0):
     """Load and transform all positions from JSON."""
     data = load_coords(coords_path)
     return cnc_coords(data, origin=origin, angle_deg=angle_deg)
+
 
 BUTTONS = []
 ENCODERS = []
@@ -110,13 +207,16 @@ BEZEL_HOLES = []
 
 # === G-CODE GENERATION ===
 
+
 class GCode:
     def __init__(self, args, z_offsets=None):
         self.args = args
         self.tool_r = args.tool_dia / 2.0
         self.total_depth = args.stock_thickness + args.extra_depth
         self.lines = []
-        self.z_offsets = z_offsets or {}  # {"buttons": [0.0, -0.1, ...], "encoders": [...], ...}
+        self.z_offsets = (
+            z_offsets or {}
+        )  # {"buttons": [0.0, -0.1, ...], "encoders": [...], ...}
         self._current_z_offset = 0.0
 
     def emit(self, line=""):
@@ -136,7 +236,11 @@ class GCode:
 
     def header(self):
         a = self.args
-        origin_desc = "case center (probe both sides)" if a.origin == "center" else "front-left corner of top flat surface"
+        origin_desc = (
+            "case center (probe both sides)"
+            if a.origin == "center"
+            else "front-left corner of top flat surface"
+        )
         self.emit(f"(Pedalboard case top panel)")
         self.emit(f"(Origin: {origin_desc})")
         self.emit(f"(Angle correction: {a.angle:.3f} deg)")
@@ -210,11 +314,13 @@ class GCode:
         corner_r = self.tool_r  # minimum corner radius with this tool
 
         # Toolpath rectangle (offset inward by tool radius)
-        hw = width / 2.0 - self.tool_r   # half-width of toolpath
+        hw = width / 2.0 - self.tool_r  # half-width of toolpath
         hh = height / 2.0 - self.tool_r  # half-height of toolpath
 
         self.emit()
-        self.emit(f"({label}: rect {width}x{height}mm at X{cx:.1f} Y{cy:.1f}, corner R{corner_r:.1f})")
+        self.emit(
+            f"({label}: rect {width}x{height}mm at X{cx:.1f} Y{cy:.1f}, corner R{corner_r:.1f})"
+        )
 
         # Start at mid-point of bottom edge
         start_x = cx
@@ -233,10 +339,18 @@ class GCode:
                 next_z = -self.total_depth
             dz_per_side = (next_z - current_z) / 4.0
 
-            self.emit(f"G1 X{cx + hw:.3f} Y{cy - hh:.3f} Z{self.z(current_z + dz_per_side * 1):.3f} F{a.feed_xy}")
-            self.emit(f"G1 X{cx + hw:.3f} Y{cy + hh:.3f} Z{self.z(current_z + dz_per_side * 2):.3f}")
-            self.emit(f"G1 X{cx - hw:.3f} Y{cy + hh:.3f} Z{self.z(current_z + dz_per_side * 3):.3f}")
-            self.emit(f"G1 X{cx - hw:.3f} Y{cy - hh:.3f} Z{self.z(current_z + dz_per_side * 4):.3f}")
+            self.emit(
+                f"G1 X{cx + hw:.3f} Y{cy - hh:.3f} Z{self.z(current_z + dz_per_side * 1):.3f} F{a.feed_xy}"
+            )
+            self.emit(
+                f"G1 X{cx + hw:.3f} Y{cy + hh:.3f} Z{self.z(current_z + dz_per_side * 2):.3f}"
+            )
+            self.emit(
+                f"G1 X{cx - hw:.3f} Y{cy + hh:.3f} Z{self.z(current_z + dz_per_side * 3):.3f}"
+            )
+            self.emit(
+                f"G1 X{cx - hw:.3f} Y{cy - hh:.3f} Z{self.z(current_z + dz_per_side * 4):.3f}"
+            )
             current_z = next_z
 
         # Return to start position at final depth
@@ -283,7 +397,9 @@ class GCode:
             return  # can't pocket smaller than tool
 
         self.emit()
-        self.emit(f"({label}: circular pocket dia {diameter}mm, {depth}mm deep at X{cx:.1f} Y{cy:.1f})")
+        self.emit(
+            f"({label}: circular pocket dia {diameter}mm, {depth}mm deep at X{cx:.1f} Y{cy:.1f})"
+        )
 
         start_x = cx + cut_r
         start_y = cy
@@ -314,7 +430,9 @@ class GCode:
         hh = height / 2.0 - self.tool_r
 
         self.emit()
-        self.emit(f"({label}: rect pocket {width}x{height}mm, {depth}mm deep at X{cx:.1f} Y{cy:.1f})")
+        self.emit(
+            f"({label}: rect pocket {width}x{height}mm, {depth}mm deep at X{cx:.1f} Y{cy:.1f})"
+        )
 
         start_x = cx
         start_y = cy - hh
@@ -331,10 +449,18 @@ class GCode:
                 next_z = -depth
             dz_per_side = (next_z - current_z) / 4.0
 
-            self.emit(f"G1 X{cx + hw:.3f} Y{cy - hh:.3f} Z{self.z(current_z + dz_per_side * 1):.3f} F{a.feed_xy}")
-            self.emit(f"G1 X{cx + hw:.3f} Y{cy + hh:.3f} Z{self.z(current_z + dz_per_side * 2):.3f}")
-            self.emit(f"G1 X{cx - hw:.3f} Y{cy + hh:.3f} Z{self.z(current_z + dz_per_side * 3):.3f}")
-            self.emit(f"G1 X{cx - hw:.3f} Y{cy - hh:.3f} Z{self.z(current_z + dz_per_side * 4):.3f}")
+            self.emit(
+                f"G1 X{cx + hw:.3f} Y{cy - hh:.3f} Z{self.z(current_z + dz_per_side * 1):.3f} F{a.feed_xy}"
+            )
+            self.emit(
+                f"G1 X{cx + hw:.3f} Y{cy + hh:.3f} Z{self.z(current_z + dz_per_side * 2):.3f}"
+            )
+            self.emit(
+                f"G1 X{cx - hw:.3f} Y{cy + hh:.3f} Z{self.z(current_z + dz_per_side * 3):.3f}"
+            )
+            self.emit(
+                f"G1 X{cx - hw:.3f} Y{cy - hh:.3f} Z{self.z(current_z + dz_per_side * 4):.3f}"
+            )
             current_z = next_z
 
         # Return to start + spring pass at full depth
@@ -360,28 +486,32 @@ class GCode:
         if not a.displays_only:
             for i, (x, y) in enumerate(LIGHT_PIPES):
                 self.set_z_offset("single_leds", i)
-                self.circular_profile(x, y, a.lightpipe_dia, f"Light pipe {i+1}")
+                self.circular_profile(x, y, a.lightpipe_dia, f"Light pipe {i + 1}")
 
             # 2. Button/encoder recesses
             for i, (x, y) in enumerate(BUTTONS):
                 self.set_z_offset("buttons", i)
-                self.circular_pocket(x, y, a.button_recess_dia, a.recess_depth,
-                                     f"Button {i+1} recess")
+                self.circular_pocket(
+                    x, y, a.button_recess_dia, a.recess_depth, f"Button {i + 1} recess"
+                )
             for i, (x, y) in enumerate(ENCODERS):
                 self.set_z_offset("encoders", i)
-                self.circular_pocket(x, y, a.button_recess_dia, a.recess_depth,
-                                     f"Encoder {i+1} recess")
+                self.circular_pocket(
+                    x, y, a.button_recess_dia, a.recess_depth, f"Encoder {i + 1} recess"
+                )
 
             # 3. Button/encoder through-holes
             for i, (x, y) in enumerate(BUTTONS):
                 self.set_z_offset("buttons", i)
                 # Button 4 (index 3) cuts 3mm deeper to clear center screw post
                 extra = 3.0 if i == 3 else 0.0
-                self.circular_profile(x, y, a.button_dia, f"Button {i+1}", extra_depth=extra)
+                self.circular_profile(
+                    x, y, a.button_dia, f"Button {i + 1}", extra_depth=extra
+                )
 
             for i, (x, y) in enumerate(ENCODERS):
                 self.set_z_offset("encoders", i)
-                self.circular_profile(x, y, a.button_dia, f"Encoder {i+1}")
+                self.circular_profile(x, y, a.button_dia, f"Encoder {i + 1}")
 
         # 4. Display recesses (asymmetric: 5mm extra toward center, 3mm extra toward edge in X)
         #    + 2.6mm shift toward back (positive X) for connector clearance
@@ -390,17 +520,31 @@ class GCode:
             self.set_z_offset("displays", i)
             # Asymmetric enlargement shift (1mm toward center)
             x_shift = -1.0 if x > 0 else 1.0
-            self.rectangular_pocket(x + x_shift + display_offset_x, y, a.display_recess_w, a.display_recess_h,
-                                    a.recess_depth, f"Display {i+1} recess")
+            self.rectangular_pocket(
+                x + x_shift + display_offset_x,
+                y,
+                a.display_recess_w,
+                a.display_recess_h,
+                a.recess_depth,
+                f"Display {i + 1} recess",
+            )
 
         # 5. Display through-cutouts (same shifts)
         for i, (x, y) in enumerate(DISPLAYS):
             self.set_z_offset("displays", i)
             x_shift = -1.0 if x > 0 else 1.0
-            self.rectangular_profile(x + x_shift + display_offset_x, y, a.display_w, a.display_h, f"Display {i+1}")
+            self.rectangular_profile(
+                x + x_shift + display_offset_x,
+                y,
+                a.display_w,
+                a.display_h,
+                f"Display {i + 1}",
+            )
 
         self.footer()
-        return "\n".join(line for line in self.lines if line and not line.startswith("("))
+        return "\n".join(
+            line for line in self.lines if line and not line.startswith("(")
+        )
 
 
 if __name__ == "__main__":
@@ -419,16 +563,23 @@ if __name__ == "__main__":
 
     # Validate
     if args.tool_dia > args.lightpipe_dia:
-        print(f"WARNING: Tool dia {args.tool_dia}mm > light pipe hole dia {args.lightpipe_dia}mm, "
-              f"will plunge (hole = tool diameter)", file=sys.stderr)
+        print(
+            f"WARNING: Tool dia {args.tool_dia}mm > light pipe hole dia {args.lightpipe_dia}mm, "
+            f"will plunge (hole = tool diameter)",
+            file=sys.stderr,
+        )
     if args.tool_dia > args.bezel_hole_dia:
-        print(f"WARNING: Tool dia {args.tool_dia}mm > bezel hole dia {args.bezel_hole_dia}mm, "
-              f"will plunge (hole = tool diameter)", file=sys.stderr)
+        print(
+            f"WARNING: Tool dia {args.tool_dia}mm > bezel hole dia {args.bezel_hole_dia}mm, "
+            f"will plunge (hole = tool diameter)",
+            file=sys.stderr,
+        )
 
     # Load Z offsets if provided
     z_offsets = {}
     if args.z_offsets:
         import json as json_mod
+
         with open(args.z_offsets) as f:
             z_offsets = json_mod.load(f)
         print(f"Loaded Z offsets from {args.z_offsets}", file=sys.stderr)
@@ -446,7 +597,9 @@ if __name__ == "__main__":
         if line.startswith("("):
             errors.append(f"  Line {i}: comment line (may cause error:1 on grblHAL)")
         if len(line) > 70:
-            errors.append(f"  Line {i}: line too long ({len(line)} chars): {line[:50]}...")
+            errors.append(
+                f"  Line {i}: line too long ({len(line)} chars): {line[:50]}..."
+            )
     if errors:
         print("G-code validation FAILED:", file=sys.stderr)
         for e in errors:

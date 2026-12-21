@@ -16,26 +16,27 @@ import math
 
 # === PARAMETERS ===
 
-disc_d = 6.0            # mm
-plexi_thickness = 2.0   # mm
-tool_dia = 4.0          # mm
+disc_d = 6.0  # mm
+plexi_thickness = 2.0  # mm
+tool_dia = 4.0  # mm
 tool_r = tool_dia / 2.0
 
-feed_xy = 500           # mm/min
-feed_z = 100            # mm/min
+feed_xy = 500  # mm/min
+feed_z = 100  # mm/min
 spindle_rpm = 15000
-safe_z = 15.0           # mm
-depth_per_pass = 0.5    # mm
-extra_depth = 0.3       # mm
+safe_z = 15.0  # mm
+depth_per_pass = 0.5  # mm
+extra_depth = 0.3  # mm
 
 # Spacing between discs when cutting multiple
-disc_spacing = 10.0     # mm center-to-center
+disc_spacing = 10.0  # mm center-to-center
 
 
 def parse_args():
     p = argparse.ArgumentParser(description="Light pipe disc G-code generator")
-    p.add_argument("--count", type=int, default=2,
-                   help="Number of discs to cut (default: 2)")
+    p.add_argument(
+        "--count", type=int, default=2, help="Number of discs to cut (default: 2)"
+    )
     return p.parse_args()
 
 
@@ -68,7 +69,7 @@ def generate(count):
         cx = n * disc_spacing
         cy = 0
 
-        emit(f"(=== DISC {n+1} at X{cx:.1f} Y{cy:.1f} ===)")
+        emit(f"(=== DISC {n + 1} at X{cx:.1f} Y{cy:.1f} ===)")
         start_x = cx + cut_r
         emit(f"G0 Z{safe_z}")
         emit(f"G0 X{start_x:.3f} Y{cy:.3f}")

@@ -23,24 +23,24 @@ import re
 import sys
 from pathlib import Path
 
-GENERATED  = Path(__file__).parent.parent / "generated"
-TEMPLATE   = GENERATED / "display-cutout-template.svg"
-ENGRAVING  = GENERATED / "top-panel-engraving.svg"
-OUTPUT     = GENERATED / "engraving-overlay.svg"
+GENERATED = Path(__file__).parent.parent / "generated"
+TEMPLATE = GENERATED / "display-cutout-template.svg"
+ENGRAVING = GENERATED / "top-panel-engraving.svg"
+OUTPUT = GENERATED / "engraving-overlay.svg"
 
 # Panel position in the A4 cutting template
 PAGE_W, PAGE_H = 297.0, 210.0
 PANEL_W, PANEL_H = 181.8, 113.8
-MARGIN_X = (PAGE_W - PANEL_W) / 2   # 57.6mm
-MARGIN_Y = (PAGE_H - PANEL_H) / 2   # 48.1mm
+MARGIN_X = (PAGE_W - PANEL_W) / 2  # 57.6mm
+MARGIN_Y = (PAGE_H - PANEL_H) / 2  # 48.1mm
 
 # Grid parameters (from engrave-setup.py)
 # Work coords: X = short axis (±CASE_HALF_WIDTH-margin = ±53.9)
 #              Y = long axis  (±CASE_HALF_HEIGHT-margin = ±87.9)
-GRID_COLS   = 7
-GRID_ROWS   = 8
-GRID_X_HALF = PANEL_H / 2 - 3.0   # 53.9mm — short axis (work X = machine X)
-GRID_Y_HALF = PANEL_W / 2 - 3.0   # 87.9mm — long axis  (work Y = machine Y)
+GRID_COLS = 7
+GRID_ROWS = 8
+GRID_X_HALF = PANEL_H / 2 - 3.0  # 53.9mm — short axis (work X = machine X)
+GRID_Y_HALF = PANEL_W / 2 - 3.0  # 87.9mm — long axis  (work Y = machine Y)
 
 # Probe tip radius for hole avoidance
 PROBE_TIP = 2.0
@@ -48,17 +48,17 @@ HOLE_MARGIN = PROBE_TIP + 1.0
 
 # Z reference probe offset from case centre (work coords)
 Z_REF_OFFSET_X = 20.0
-Z_REF_OFFSET_Y =  0.0
+Z_REF_OFFSET_Y = 0.0
 
 # Panel centre in panel coords (origin=front-left)
-PANEL_CX = PANEL_W / 2   # 90.9
-PANEL_CY = PANEL_H / 2   # 56.9
+PANEL_CX = PANEL_W / 2  # 90.9
+PANEL_CY = PANEL_H / 2  # 56.9
 
 
 def extract_svg_content(path: Path) -> str:
     text = path.read_text()
-    text = re.sub(r'<\?xml[^?]*\?>', '', text).strip()
-    m = re.search(r'<svg[^>]*>(.*)</svg>', text, re.DOTALL)
+    text = re.sub(r"<\?xml[^?]*\?>", "", text).strip()
+    m = re.search(r"<svg[^>]*>(.*)</svg>", text, re.DOTALL)
     if not m:
         raise ValueError(f"No <svg> content found in {path}")
     return m.group(1).strip()
@@ -70,23 +70,59 @@ def build_hole_list() -> list:
     sys.path.insert(0, str(Path(__file__).parent.parent / "cnc"))
     from panel_coords import load_coords, cnc_coords
 
-    data   = load_coords(str(Path(__file__).parent / "top-panel-coords.json"))
+    data = load_coords(str(Path(__file__).parent / "top-panel-coords.json"))
     # origin=corner gives landscape panel coords directly
     coords = cnc_coords(data, origin="corner", angle_deg=0.0)
-    feats  = data["features"]
+    feats = data["features"]
 
     # Convert portrait CNC coords to landscape panel coords
     # landscape_x = portrait_cnc_y, landscape_y = PANEL_H - portrait_cnc_x
     H = PANEL_H
     holes = []
     for ox, oy in coords["buttons"]:
-        holes.append(("button",  oy, H - ox, feats["button_hole_diameter"]  / 2 + HOLE_MARGIN, None, None))
+        holes.append(
+            (
+                "button",
+                oy,
+                H - ox,
+                feats["button_hole_diameter"] / 2 + HOLE_MARGIN,
+                None,
+                None,
+            )
+        )
     for ox, oy in coords["encoders"]:
-        holes.append(("encoder", oy, H - ox, feats["encoder_hole_diameter"] / 2 + HOLE_MARGIN, None, None))
+        holes.append(
+            (
+                "encoder",
+                oy,
+                H - ox,
+                feats["encoder_hole_diameter"] / 2 + HOLE_MARGIN,
+                None,
+                None,
+            )
+        )
     for ox, oy in coords["single_leds"]:
-        holes.append(("led",     oy, H - ox, feats["lightpipe_hole_diameter"]/ 2 + HOLE_MARGIN, None, None))
+        holes.append(
+            (
+                "led",
+                oy,
+                H - ox,
+                feats["lightpipe_hole_diameter"] / 2 + HOLE_MARGIN,
+                None,
+                None,
+            )
+        )
     for ox, oy in coords["bezel_holes"]:
-        holes.append(("bezel",   oy, H - ox, feats["bezel_hole_diameter"]   / 2 + HOLE_MARGIN, None, None))
+        holes.append(
+            (
+                "bezel",
+                oy,
+                H - ox,
+                feats["bezel_hole_diameter"] / 2 + HOLE_MARGIN,
+                None,
+                None,
+            )
+        )
     dw = 42.5 / 2 + HOLE_MARGIN
     dh = feats["display_cutout_height"] / 2 + HOLE_MARGIN
     for ox, oy in coords["displays"]:
@@ -117,20 +153,29 @@ def grid_points(holes) -> list:
     """
     sys.path.insert(0, str(Path(__file__).parent))
     from panel_coords import load_coords, cnc_coords as _cnc
-    _data   = load_coords(str(Path(__file__).parent / "top-panel-coords.json"))
-    _feats  = _data["features"]
+
+    _data = load_coords(str(Path(__file__).parent / "top-panel-coords.json"))
+    _feats = _data["features"]
     _coords = _cnc(_data, origin="center", angle_deg=0.0)
 
     # Build hole list in work coords (same as engrave-setup._build_hole_list)
     work_holes = []
     for x, y in _coords["buttons"]:
-        work_holes.append((x, y, _feats["button_hole_diameter"]  / 2 + HOLE_MARGIN, None, None))
+        work_holes.append(
+            (x, y, _feats["button_hole_diameter"] / 2 + HOLE_MARGIN, None, None)
+        )
     for x, y in _coords["encoders"]:
-        work_holes.append((x, y, _feats["encoder_hole_diameter"] / 2 + HOLE_MARGIN, None, None))
+        work_holes.append(
+            (x, y, _feats["encoder_hole_diameter"] / 2 + HOLE_MARGIN, None, None)
+        )
     for x, y in _coords["single_leds"]:
-        work_holes.append((x, y, _feats["lightpipe_hole_diameter"]/ 2 + HOLE_MARGIN, None, None))
+        work_holes.append(
+            (x, y, _feats["lightpipe_hole_diameter"] / 2 + HOLE_MARGIN, None, None)
+        )
     for x, y in _coords["bezel_holes"]:
-        work_holes.append((x, y, _feats["bezel_hole_diameter"]   / 2 + HOLE_MARGIN, None, None))
+        work_holes.append(
+            (x, y, _feats["bezel_hole_diameter"] / 2 + HOLE_MARGIN, None, None)
+        )
     _dw = 42.5 / 2 + HOLE_MARGIN
     _dh = _feats["display_cutout_height"] / 2 + HOLE_MARGIN
     for x, y in _coords["displays"]:
@@ -146,8 +191,12 @@ def grid_points(holes) -> list:
                     return True
         return False
 
-    xs = [-GRID_X_HALF + i * 2 * GRID_X_HALF / (GRID_COLS - 1) for i in range(GRID_COLS)]
-    ys = [-GRID_Y_HALF + j * 2 * GRID_Y_HALF / (GRID_ROWS - 1) for j in range(GRID_ROWS)]
+    xs = [
+        -GRID_X_HALF + i * 2 * GRID_X_HALF / (GRID_COLS - 1) for i in range(GRID_COLS)
+    ]
+    ys = [
+        -GRID_Y_HALF + j * 2 * GRID_Y_HALF / (GRID_ROWS - 1) for j in range(GRID_ROWS)
+    ]
 
     points = []
     for gy in ys:
@@ -161,9 +210,11 @@ def grid_points(holes) -> list:
             points.append((px, py, skip))
 
     n_probe = sum(1 for _, _, s in points if not s)
-    n_skip  = sum(1 for _, _, s in points if s)
-    print(f"    Grid: {GRID_COLS}×{GRID_ROWS} = {len(points)} points  "
-          f"({n_probe} probed, {n_skip} skipped)")
+    n_skip = sum(1 for _, _, s in points if s)
+    print(
+        f"    Grid: {GRID_COLS}×{GRID_ROWS} = {len(points)} points  "
+        f"({n_probe} probed, {n_skip} skipped)"
+    )
     return points
 
 
@@ -172,46 +223,58 @@ def probe_marker(x, y, r, color, label="") -> str:
     # SVG Y is flipped: svg_y = PANEL_H - panel_y
     sx, sy = x, PANEL_H - y
     lines = []
-    lines.append(f'<circle cx="{sx:.3f}" cy="{sy:.3f}" r="{r:.2f}" '
-                 f'fill="none" stroke="{color}" stroke-width="0.4"/>')
-    lines.append(f'<line x1="{sx-r*1.5:.3f}" y1="{sy:.3f}" '
-                 f'x2="{sx+r*1.5:.3f}" y2="{sy:.3f}" '
-                 f'stroke="{color}" stroke-width="0.3"/>')
-    lines.append(f'<line x1="{sx:.3f}" y1="{sy-r*1.5:.3f}" '
-                 f'x2="{sx:.3f}" y2="{sy+r*1.5:.3f}" '
-                 f'stroke="{color}" stroke-width="0.3"/>')
+    lines.append(
+        f'<circle cx="{sx:.3f}" cy="{sy:.3f}" r="{r:.2f}" '
+        f'fill="none" stroke="{color}" stroke-width="0.4"/>'
+    )
+    lines.append(
+        f'<line x1="{sx - r * 1.5:.3f}" y1="{sy:.3f}" '
+        f'x2="{sx + r * 1.5:.3f}" y2="{sy:.3f}" '
+        f'stroke="{color}" stroke-width="0.3"/>'
+    )
+    lines.append(
+        f'<line x1="{sx:.3f}" y1="{sy - r * 1.5:.3f}" '
+        f'x2="{sx:.3f}" y2="{sy + r * 1.5:.3f}" '
+        f'stroke="{color}" stroke-width="0.3"/>'
+    )
     if label:
-        lines.append(f'<text x="{sx+r+0.5:.3f}" y="{sy+1:.3f}" '
-                     f'font-family="sans-serif" font-size="2.5" fill="{color}">{label}</text>')
+        lines.append(
+            f'<text x="{sx + r + 0.5:.3f}" y="{sy + 1:.3f}" '
+            f'font-family="sans-serif" font-size="2.5" fill="{color}">{label}</text>'
+        )
     return "\n    ".join(lines)
 
 
 def dot(x, y, r, color) -> str:
     # SVG Y is flipped: svg_y = PANEL_H - panel_y
     sx, sy = x, PANEL_H - y
-    return (f'<circle cx="{sx:.3f}" cy="{sy:.3f}" r="{r:.2f}" '
-            f'fill="{color}" stroke="none"/>')
+    return (
+        f'<circle cx="{sx:.3f}" cy="{sy:.3f}" r="{r:.2f}" '
+        f'fill="{color}" stroke="none"/>'
+    )
 
 
 def parse_args():
-    p = argparse.ArgumentParser(description="Overlay engraving design on cutting template")
-    p.add_argument("--output",   default=str(OUTPUT))
+    p = argparse.ArgumentParser(
+        description="Overlay engraving design on cutting template"
+    )
+    p.add_argument("--output", default=str(OUTPUT))
     p.add_argument("--template", default=str(TEMPLATE))
-    p.add_argument("--engraving",default=str(ENGRAVING))
+    p.add_argument("--engraving", default=str(ENGRAVING))
     return p.parse_args()
 
 
 def main():
     args = parse_args()
 
-    template_content  = extract_svg_content(Path(args.template))
+    template_content = extract_svg_content(Path(args.template))
     engraving_content = extract_svg_content(Path(args.engraving))
-    engraving_content = re.sub(r'<rect[^/]*/>', '', engraving_content, count=1).strip()
+    engraving_content = re.sub(r"<rect[^/]*/>", "", engraving_content, count=1).strip()
 
-    holes  = build_hole_list()
+    holes = build_hole_list()
     points = grid_points(holes)
 
-    n_probed  = sum(1 for _, _, s in points if not s)
+    n_probed = sum(1 for _, _, s in points if not s)
     n_skipped = sum(1 for _, _, s in points if s)
 
     # Z reference probe point: work (+20, 0)
@@ -243,9 +306,11 @@ def main():
     legend_svg = ""
     lx = 10.0
     for color, label in legend_items:
-        legend_svg += (f'<circle cx="{lx:.1f}" cy="202" r="1.5" fill="{color}"/>'
-                       f'<text x="{lx+3:.1f}" y="203" font-family="sans-serif" '
-                       f'font-size="2.8" fill="#333">{label}</text>')
+        legend_svg += (
+            f'<circle cx="{lx:.1f}" cy="202" r="1.5" fill="{color}"/>'
+            f'<text x="{lx + 3:.1f}" y="203" font-family="sans-serif" '
+            f'font-size="2.8" fill="#333">{label}</text>'
+        )
         lx += 60.0
 
     svg = f'''<?xml version="1.0" encoding="UTF-8"?>
@@ -278,7 +343,9 @@ def main():
     out.write_text(svg)
     n_total = GRID_COLS * GRID_ROWS
     print(f"Written: {out}")
-    print(f"Grid: {GRID_COLS}×{GRID_ROWS} = {n_total} points  ({n_probed} probed, {n_skipped} skipped)")
+    print(
+        f"Grid: {GRID_COLS}×{GRID_ROWS} = {n_total} points  ({n_probed} probed, {n_skipped} skipped)"
+    )
 
 
 if __name__ == "__main__":

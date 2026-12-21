@@ -22,28 +22,30 @@ tool_dia = 4.0
 tool_r = tool_dia / 2.0
 
 # Part dimensions (match top-panel-gcode.py display cutout/recess)
-clearance = 0.15         # mm — per side, for press-fit in recess/cutout
-top_w = 44.5 - 2*clearance   # mm — recess width minus clearance
-top_h = 38.7 - 2*clearance   # mm — recess height minus clearance
-step_w = 42.5 - 2*clearance  # mm — through-cut width minus clearance
-step_h = 36.7 - 2*clearance  # mm — through-cut height minus clearance
-plexi_thickness = 2.0   # mm
-step_depth = 1.0        # mm — lip is top 1mm
+clearance = 0.15  # mm — per side, for press-fit in recess/cutout
+top_w = 44.5 - 2 * clearance  # mm — recess width minus clearance
+top_h = 38.7 - 2 * clearance  # mm — recess height minus clearance
+step_w = 42.5 - 2 * clearance  # mm — through-cut width minus clearance
+step_h = 36.7 - 2 * clearance  # mm — through-cut height minus clearance
+plexi_thickness = 2.0  # mm
+step_depth = 1.0  # mm — lip is top 1mm
 
 # Cutting parameters
-feed_xy = 500           # mm/min
-feed_z = 100            # mm/min
+feed_xy = 500  # mm/min
+feed_z = 100  # mm/min
 spindle_rpm = 15000
-safe_z = 15.0           # mm
-depth_per_pass = 0.5    # mm — quality over speed
-extra_depth = 0.3       # mm
+safe_z = 15.0  # mm
+depth_per_pass = 0.5  # mm — quality over speed
+extra_depth = 0.3  # mm
 
 # === G-CODE GENERATION ===
 
 lines = []
 
+
 def emit(line=""):
     lines.append(line)
+
 
 def rect_contour(cx, cy, width, height, z):
     """Cut a rectangular contour with corner radius = tool_r at given Z."""

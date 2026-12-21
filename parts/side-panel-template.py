@@ -10,18 +10,18 @@ Positions extracted from pedalboard-hw KiCad PCB.
 
 # Case dimensions (outer)
 case_length = 188.0  # mm (long axis, back/front sides)
-case_width = 120.0   # mm (short axis, left/right sides)
-case_height = 37.0   # mm
+case_width = 120.0  # mm (short axis, left/right sides)
+case_height = 37.0  # mm
 
 # PCB dimensions
-pcb_length = 174.0   # along case long axis
-pcb_width = 111.0    # along case short axis
+pcb_length = 174.0  # along case long axis
+pcb_width = 111.0  # along case short axis
 
 # PCB offset from case inner wall
 # PCB sits against the back wall (no gap at back)
-offset_long = (case_length - pcb_length) / 2.0   # 7mm (centered on long axis)
-offset_short_back = 0.0                           # PCB touches back wall
-offset_short_front = case_width - pcb_width       # 9mm gap at front
+offset_long = (case_length - pcb_length) / 2.0  # 7mm (centered on long axis)
+offset_short_back = 0.0  # PCB touches back wall
+offset_short_front = case_width - pcb_width  # 9mm gap at front
 
 # KiCad PCB origin
 kicad_origin_x = 20.0
@@ -32,9 +32,9 @@ kicad_origin_y = 25.0
 case_height_inner = 37.0  # mm (with bottom plate)
 pcb_top_from_bottom = 16.4  # mm (validated with jig)
 
-jack_from_top = case_height_inner - (pcb_top_from_bottom + 8) - 1.0      # 11.6mm
-jack_35_from_top = case_height_inner - (pcb_top_from_bottom + 2.5) - 1.0 # 17.1mm
-usb_from_top = case_height_inner - (pcb_top_from_bottom + 4) - 1.0       # 15.6mm
+jack_from_top = case_height_inner - (pcb_top_from_bottom + 8) - 1.0  # 11.6mm
+jack_35_from_top = case_height_inner - (pcb_top_from_bottom + 2.5) - 1.0  # 17.1mm
+usb_from_top = case_height_inner - (pcb_top_from_bottom + 4) - 1.0  # 15.6mm
 
 jack_height = jack_from_top
 jack_35_height = jack_35_from_top
@@ -42,7 +42,7 @@ usb_height = usb_from_top
 barrel_height = jack_from_top  # same as 6.35mm jacks
 
 # USB-A connector dimensions
-usb_width = 14.4   # mm
+usb_width = 14.4  # mm
 usb_height_dim = 8.0  # mm (vertical)
 
 # KiCad connector positions
@@ -68,13 +68,17 @@ for ky in right_side_kicad_y:
 # Position along long side = offset_long + (kicad_x - kicad_origin_x)
 # Mirror: looking at the back from outside, left/right is flipped from PCB view
 back_connectors_kicad_x = {
-    'J10 USB': 53.1,
+    "J10 USB": 53.1,
 }
 
 # MIDI 3.5mm jacks: symmetric ±15mm from case center (validated with jig)
 MIDI_OFFSET_FROM_CENTER = 15.0
-MIDI_1_POS_OUTSIDE = case_length / 2.0 - MIDI_OFFSET_FROM_CENTER  # 79mm from left outside
-MIDI_2_POS_OUTSIDE = case_length / 2.0 + MIDI_OFFSET_FROM_CENTER  # 109mm from left outside
+MIDI_1_POS_OUTSIDE = (
+    case_length / 2.0 - MIDI_OFFSET_FROM_CENTER
+)  # 79mm from left outside
+MIDI_2_POS_OUTSIDE = (
+    case_length / 2.0 + MIDI_OFFSET_FROM_CENTER
+)  # 109mm from left outside
 
 # Barrel jack is independent of PCB, fixed position from jig
 BARREL_POS_OUTSIDE = 39.0  # mm from left, looking from outside back
@@ -101,7 +105,7 @@ for label, kx in back_connectors_kicad_x.items():
     pos_from_left_inside = offset_long + (kx - kicad_origin_x)
     # Mirror: looking from outside back, left = case_length - pos
     pos_from_left_outside = case_length - pos_from_left_inside
-    if 'USB' in label:
+    if "USB" in label:
         back_holes.append((pos_from_left_outside, usb_height, 0, label))
 
 # MIDI jacks: symmetric from case center (validated with jig)
@@ -119,27 +123,39 @@ def svg_strip(holes, strip_length, strip_height, title, usb_slot=None):
     h = strip_height + 2 * margin + 15  # extra for title
 
     lines = []
-    lines.append(f'<g>')
-    lines.append(f'  <text x="{margin}" y="12" font-size="4" font-family="sans-serif">'
-                 f'{title} ({strip_length:.0f}mm x {strip_height:.0f}mm)</text>')
+    lines.append(f"<g>")
+    lines.append(
+        f'  <text x="{margin}" y="12" font-size="4" font-family="sans-serif">'
+        f"{title} ({strip_length:.0f}mm x {strip_height:.0f}mm)</text>"
+    )
 
     # Outline
-    lines.append(f'  <rect x="{margin}" y="{margin + 15}" width="{strip_length}" height="{strip_height}" '
-                 f'fill="none" stroke="black" stroke-width="0.3"/>')
+    lines.append(
+        f'  <rect x="{margin}" y="{margin + 15}" width="{strip_length}" height="{strip_height}" '
+        f'fill="none" stroke="black" stroke-width="0.3"/>'
+    )
 
     # Center line (horizontal, at middle height)
     center_y = margin + 15 + strip_height / 2.0
-    lines.append(f'  <line x1="{margin}" y1="{center_y}" x2="{margin + strip_length}" y2="{center_y}" '
-                 f'stroke="gray" stroke-width="0.15" stroke-dasharray="2,2"/>')
-    lines.append(f'  <text x="{margin + strip_length + 1}" y="{center_y + 1}" '
-                 f'font-size="2" font-family="sans-serif" fill="gray">{strip_height/2:.1f}mm</text>')
+    lines.append(
+        f'  <line x1="{margin}" y1="{center_y}" x2="{margin + strip_length}" y2="{center_y}" '
+        f'stroke="gray" stroke-width="0.15" stroke-dasharray="2,2"/>'
+    )
+    lines.append(
+        f'  <text x="{margin + strip_length + 1}" y="{center_y + 1}" '
+        f'font-size="2" font-family="sans-serif" fill="gray">{strip_height / 2:.1f}mm</text>'
+    )
 
     # Center line (vertical, at middle of strip length)
     center_x = margin + strip_length / 2.0
-    lines.append(f'  <line x1="{center_x}" y1="{margin + 15}" x2="{center_x}" y2="{margin + 15 + strip_height}" '
-                 f'stroke="gray" stroke-width="0.15" stroke-dasharray="2,2"/>')
-    lines.append(f'  <text x="{center_x + 1}" y="{margin + 15 - 2}" '
-                 f'font-size="2" font-family="sans-serif" fill="gray">{strip_length/2:.0f}mm</text>')
+    lines.append(
+        f'  <line x1="{center_x}" y1="{margin + 15}" x2="{center_x}" y2="{margin + 15 + strip_height}" '
+        f'stroke="gray" stroke-width="0.15" stroke-dasharray="2,2"/>'
+    )
+    lines.append(
+        f'  <text x="{center_x + 1}" y="{margin + 15 - 2}" '
+        f'font-size="2" font-family="sans-serif" fill="gray">{strip_length / 2:.0f}mm</text>'
+    )
 
     # Holes
     for dist, height, dia, label in holes:
@@ -149,45 +165,79 @@ def svg_strip(holes, strip_length, strip_height, title, usb_slot=None):
         if dia == 0 and usb_slot:
             # USB-A rectangular slot — draw rectangle + two 8mm drill holes
             sw, sh = usb_slot
-            lines.append(f'  <rect x="{cx - sw/2}" y="{cy - sh/2}" width="{sw}" height="{sh}" '
-                         f'fill="none" stroke="red" stroke-width="0.3" stroke-dasharray="1,1"/>')
+            lines.append(
+                f'  <rect x="{cx - sw / 2}" y="{cy - sh / 2}" width="{sw}" height="{sh}" '
+                f'fill="none" stroke="red" stroke-width="0.3" stroke-dasharray="1,1"/>'
+            )
             # Center mark
-            lines.append(f'  <line x1="{cx-2}" y1="{cy}" x2="{cx+2}" y2="{cy}" stroke="red" stroke-width="0.15"/>')
-            lines.append(f'  <line x1="{cx}" y1="{cy-2}" x2="{cx}" y2="{cy+2}" stroke="red" stroke-width="0.15"/>')
+            lines.append(
+                f'  <line x1="{cx - 2}" y1="{cy}" x2="{cx + 2}" y2="{cy}" stroke="red" stroke-width="0.15"/>'
+            )
+            lines.append(
+                f'  <line x1="{cx}" y1="{cy - 2}" x2="{cx}" y2="{cy + 2}" stroke="red" stroke-width="0.15"/>'
+            )
             # Two 8mm holes at ends of slot (centers 6.4mm apart)
             drill_r = 4.0
             pilot_offset = sw / 2 - drill_r
-            lines.append(f'  <circle cx="{cx - pilot_offset}" cy="{cy}" r="{drill_r}" '
-                         f'fill="none" stroke="blue" stroke-width="0.3"/>')
-            lines.append(f'  <circle cx="{cx + pilot_offset}" cy="{cy}" r="{drill_r}" '
-                         f'fill="none" stroke="blue" stroke-width="0.3"/>')
+            lines.append(
+                f'  <circle cx="{cx - pilot_offset}" cy="{cy}" r="{drill_r}" '
+                f'fill="none" stroke="blue" stroke-width="0.3"/>'
+            )
+            lines.append(
+                f'  <circle cx="{cx + pilot_offset}" cy="{cy}" r="{drill_r}" '
+                f'fill="none" stroke="blue" stroke-width="0.3"/>'
+            )
             # Crosshairs on drill centers
-            lines.append(f'  <line x1="{cx - pilot_offset - 2}" y1="{cy}" x2="{cx - pilot_offset + 2}" y2="{cy}" stroke="blue" stroke-width="0.15"/>')
-            lines.append(f'  <line x1="{cx - pilot_offset}" y1="{cy - 2}" x2="{cx - pilot_offset}" y2="{cy + 2}" stroke="blue" stroke-width="0.15"/>')
-            lines.append(f'  <line x1="{cx + pilot_offset - 2}" y1="{cy}" x2="{cx + pilot_offset + 2}" y2="{cy}" stroke="blue" stroke-width="0.15"/>')
-            lines.append(f'  <line x1="{cx + pilot_offset}" y1="{cy - 2}" x2="{cx + pilot_offset}" y2="{cy + 2}" stroke="blue" stroke-width="0.15"/>')
+            lines.append(
+                f'  <line x1="{cx - pilot_offset - 2}" y1="{cy}" x2="{cx - pilot_offset + 2}" y2="{cy}" stroke="blue" stroke-width="0.15"/>'
+            )
+            lines.append(
+                f'  <line x1="{cx - pilot_offset}" y1="{cy - 2}" x2="{cx - pilot_offset}" y2="{cy + 2}" stroke="blue" stroke-width="0.15"/>'
+            )
+            lines.append(
+                f'  <line x1="{cx + pilot_offset - 2}" y1="{cy}" x2="{cx + pilot_offset + 2}" y2="{cy}" stroke="blue" stroke-width="0.15"/>'
+            )
+            lines.append(
+                f'  <line x1="{cx + pilot_offset}" y1="{cy - 2}" x2="{cx + pilot_offset}" y2="{cy + 2}" stroke="blue" stroke-width="0.15"/>'
+            )
             # Label
-            lines.append(f'  <text x="{cx}" y="{cy - sh/2 - 2}" font-size="3" font-family="sans-serif" '
-                         f'text-anchor="middle" fill="red">{label} (2x 8mm drill, file to {sw}x{sh}mm)</text>')
+            lines.append(
+                f'  <text x="{cx}" y="{cy - sh / 2 - 2}" font-size="3" font-family="sans-serif" '
+                f'text-anchor="middle" fill="red">{label} (2x 8mm drill, file to {sw}x{sh}mm)</text>'
+            )
         else:
             r = dia / 2.0
-            lines.append(f'  <circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="red" stroke-width="0.3"/>')
+            lines.append(
+                f'  <circle cx="{cx}" cy="{cy}" r="{r}" fill="none" stroke="red" stroke-width="0.3"/>'
+            )
             # Crosshair
-            lines.append(f'  <line x1="{cx-r-1}" y1="{cy}" x2="{cx+r+1}" y2="{cy}" stroke="red" stroke-width="0.15"/>')
-            lines.append(f'  <line x1="{cx}" y1="{cy-r-1}" x2="{cx}" y2="{cy+r+1}" stroke="red" stroke-width="0.15"/>')
+            lines.append(
+                f'  <line x1="{cx - r - 1}" y1="{cy}" x2="{cx + r + 1}" y2="{cy}" stroke="red" stroke-width="0.15"/>'
+            )
+            lines.append(
+                f'  <line x1="{cx}" y1="{cy - r - 1}" x2="{cx}" y2="{cy + r + 1}" stroke="red" stroke-width="0.15"/>'
+            )
             # Label
-            lines.append(f'  <text x="{cx}" y="{cy - r - 2}" font-size="3" font-family="sans-serif" '
-                         f'text-anchor="middle" fill="red">{label} dia {dia}</text>')
+            lines.append(
+                f'  <text x="{cx}" y="{cy - r - 2}" font-size="3" font-family="sans-serif" '
+                f'text-anchor="middle" fill="red">{label} dia {dia}</text>'
+            )
 
     # Edge labels
-    lines.append(f'  <text x="{margin - 1}" y="{margin + 15 + strip_height + 4}" '
-                 f'font-size="2.5" font-family="sans-serif">bottom edge</text>')
-    lines.append(f'  <text x="{margin - 1}" y="{margin + 15 - 2}" '
-                 f'font-size="2.5" font-family="sans-serif">top edge (align here)</text>')
-    lines.append(f'  <text x="{margin}" y="{margin + 15 + strip_height + 8}" '
-                 f'font-size="2" font-family="sans-serif" fill="gray">left = front of case</text>')
+    lines.append(
+        f'  <text x="{margin - 1}" y="{margin + 15 + strip_height + 4}" '
+        f'font-size="2.5" font-family="sans-serif">bottom edge</text>'
+    )
+    lines.append(
+        f'  <text x="{margin - 1}" y="{margin + 15 - 2}" '
+        f'font-size="2.5" font-family="sans-serif">top edge (align here)</text>'
+    )
+    lines.append(
+        f'  <text x="{margin}" y="{margin + 15 + strip_height + 8}" '
+        f'font-size="2" font-family="sans-serif" fill="gray">left = front of case</text>'
+    )
 
-    lines.append(f'</g>')
+    lines.append(f"</g>")
     return lines, w, h
 
 
@@ -199,7 +249,13 @@ max_width = 0
 strips = [
     ("Left side (looking from outside)", left_holes, case_width, case_height, None),
     ("Right side (looking from outside)", right_holes, case_width, case_height, None),
-    ("Back (looking from outside)", back_holes, case_length, case_height, (usb_width, usb_height_dim)),
+    (
+        "Back (looking from outside)",
+        back_holes,
+        case_length,
+        case_height,
+        (usb_width, usb_height_dim),
+    ),
 ]
 
 y_offset = 0
@@ -217,9 +273,11 @@ page_h = 210
 
 svg = []
 svg.append(f'<?xml version="1.0" encoding="UTF-8"?>')
-svg.append(f'<svg xmlns="http://www.w3.org/2000/svg" '
-           f'width="{page_w}mm" height="{page_h}mm" '
-           f'viewBox="0 0 {page_w} {page_h}">')
+svg.append(
+    f'<svg xmlns="http://www.w3.org/2000/svg" '
+    f'width="{page_w}mm" height="{page_h}mm" '
+    f'viewBox="0 0 {page_w} {page_h}">'
+)
 
 # Center on page
 x_off = (page_w - max_width) / 2
@@ -228,8 +286,8 @@ y_off = (page_h - total_height) / 2
 for y, lines in svg_parts:
     svg.append(f'<g transform="translate({x_off},{y_off + y})">')
     svg.extend(lines)
-    svg.append('</g>')
+    svg.append("</g>")
 
-svg.append('</svg>')
+svg.append("</svg>")
 
-print('\n'.join(svg))
+print("\n".join(svg))

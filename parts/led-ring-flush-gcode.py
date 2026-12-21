@@ -17,30 +17,32 @@ import math
 
 # === PARAMETERS ===
 
-tool_dia = 4.0          # mm
+tool_dia = 4.0  # mm
 tool_r = tool_dia / 2.0
 
 # Part dimensions
-plexi_od = 24.0         # mm — outer diameter (top lip)
-plexi_step_od = 22.0    # mm — bottom step diameter (through-cut)
-center_hole_d = 14.0    # mm — center hole for actuator
-plexi_thickness = 2.0   # mm — total material thickness
-step_depth = 1.0        # mm — lip is 1mm thick (top half only)
+plexi_od = 24.0  # mm — outer diameter (top lip)
+plexi_step_od = 22.0  # mm — bottom step diameter (through-cut)
+center_hole_d = 14.0  # mm — center hole for actuator
+plexi_thickness = 2.0  # mm — total material thickness
+step_depth = 1.0  # mm — lip is 1mm thick (top half only)
 
 # Cutting parameters
-feed_xy = 500           # mm/min — plexiglass, conservative
-feed_z = 100            # mm/min — plunge
-spindle_rpm = 15000     # dial 3 on Makita
-safe_z = 15.0           # mm — safe retract height
-depth_per_pass = 0.5    # mm — 0.5mm per pass (4 passes for through, quality over speed)
-extra_depth = 0.3       # mm — cut slightly past material for clean through
+feed_xy = 500  # mm/min — plexiglass, conservative
+feed_z = 100  # mm/min — plunge
+spindle_rpm = 15000  # dial 3 on Makita
+safe_z = 15.0  # mm — safe retract height
+depth_per_pass = 0.5  # mm — 0.5mm per pass (4 passes for through, quality over speed)
+extra_depth = 0.3  # mm — cut slightly past material for clean through
 
 # === G-CODE GENERATION ===
 
 lines = []
 
+
 def emit(line=""):
     lines.append(line)
+
 
 def circle(cx, cy, radius, z):
     """Cut a full circle at given Z depth."""
@@ -50,6 +52,7 @@ def circle(cx, cy, radius, z):
     emit(f"G0 X{start_x:.3f} Y{start_y:.3f}")
     emit(f"G1 Z{z:.3f} F{feed_z}")
     emit(f"G2 X{start_x:.3f} Y{start_y:.3f} I{-radius:.3f} J0 F{feed_xy}")
+
 
 # Header
 emit("(LED ring flush mount — plexiglass)")

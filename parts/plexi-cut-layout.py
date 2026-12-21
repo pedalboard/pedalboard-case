@@ -75,22 +75,32 @@ def generate_svg(n_rings, n_windows, n_discs):
     height_mm = max_y + margin
 
     svg = []
-    svg.append(f'<svg xmlns="http://www.w3.org/2000/svg" '
-               f'width="{width_mm}mm" height="{height_mm}mm" '
-               f'viewBox="0 0 {width_mm} {height_mm}">')
-    svg.append(f'<title>Plexiglass part layout — {n_rings} rings, {n_windows} windows, {n_discs} discs</title>')
+    svg.append(
+        f'<svg xmlns="http://www.w3.org/2000/svg" '
+        f'width="{width_mm}mm" height="{height_mm}mm" '
+        f'viewBox="0 0 {width_mm} {height_mm}">'
+    )
+    svg.append(
+        f"<title>Plexiglass part layout — {n_rings} rings, {n_windows} windows, {n_discs} discs</title>"
+    )
 
     # Background
-    svg.append(f'<rect x="0" y="0" width="{width_mm}" height="{height_mm}" fill="white"/>')
+    svg.append(
+        f'<rect x="0" y="0" width="{width_mm}" height="{height_mm}" fill="white"/>'
+    )
 
     # Mirror the content (viewing from bottom/tape side)
     svg.append(f'<g transform="translate({width_mm},0) scale(-1,1)">')
 
     # Origin crosshair
     ox, oy = margin, margin
-    svg.append(f'<line x1="{ox-5}" y1="{oy}" x2="{ox+5}" y2="{oy}" stroke="red" stroke-width="0.3"/>')
-    svg.append(f'<line x1="{ox}" y1="{oy-5}" x2="{ox}" y2="{oy+5}" stroke="red" stroke-width="0.3"/>')
-    svg.append(f'<text x="{ox+2}" y="{oy-2}" font-size="3" fill="red">X0 Y0</text>')
+    svg.append(
+        f'<line x1="{ox - 5}" y1="{oy}" x2="{ox + 5}" y2="{oy}" stroke="red" stroke-width="0.3"/>'
+    )
+    svg.append(
+        f'<line x1="{ox}" y1="{oy - 5}" x2="{ox}" y2="{oy + 5}" stroke="red" stroke-width="0.3"/>'
+    )
+    svg.append(f'<text x="{ox + 2}" y="{oy - 2}" font-size="3" fill="red">X0 Y0</text>')
 
     for ptype, cx, cy in parts:
         # Offset by margin
@@ -99,51 +109,75 @@ def generate_svg(n_rings, n_windows, n_discs):
 
         if ptype == "ring":
             # Outer contour (cut line)
-            svg.append(f'<circle cx="{x}" cy="{y}" r="{led_ring_od/2}" '
-                       f'fill="none" stroke="blue" stroke-width="0.3"/>')
+            svg.append(
+                f'<circle cx="{x}" cy="{y}" r="{led_ring_od / 2}" '
+                f'fill="none" stroke="blue" stroke-width="0.3"/>'
+            )
             # Step contour
-            svg.append(f'<circle cx="{x}" cy="{y}" r="{led_ring_step_od/2}" '
-                       f'fill="none" stroke="blue" stroke-width="0.2" stroke-dasharray="1,1"/>')
+            svg.append(
+                f'<circle cx="{x}" cy="{y}" r="{led_ring_step_od / 2}" '
+                f'fill="none" stroke="blue" stroke-width="0.2" stroke-dasharray="1,1"/>'
+            )
             # Center hole
-            svg.append(f'<circle cx="{x}" cy="{y}" r="{led_ring_center_d/2}" '
-                       f'fill="none" stroke="blue" stroke-width="0.3"/>')
+            svg.append(
+                f'<circle cx="{x}" cy="{y}" r="{led_ring_center_d / 2}" '
+                f'fill="none" stroke="blue" stroke-width="0.3"/>'
+            )
             # Tape position (crosshair)
             svg.append(f'<circle cx="{x}" cy="{y}" r="1" fill="green" opacity="0.5"/>')
-            svg.append(f'<text x="{x-4}" y="{y+led_ring_od/2+3}" font-size="2.5" fill="black">Ring</text>')
+            svg.append(
+                f'<text x="{x - 4}" y="{y + led_ring_od / 2 + 3}" font-size="2.5" fill="black">Ring</text>'
+            )
 
         elif ptype == "window":
             # Outer contour
-            svg.append(f'<rect x="{x-display_top_w/2}" y="{y-display_top_h/2}" '
-                       f'width="{display_top_w}" height="{display_top_h}" rx="2" '
-                       f'fill="none" stroke="blue" stroke-width="0.3"/>')
+            svg.append(
+                f'<rect x="{x - display_top_w / 2}" y="{y - display_top_h / 2}" '
+                f'width="{display_top_w}" height="{display_top_h}" rx="2" '
+                f'fill="none" stroke="blue" stroke-width="0.3"/>'
+            )
             # Step contour
-            svg.append(f'<rect x="{x-display_step_w/2}" y="{y-display_step_h/2}" '
-                       f'width="{display_step_w}" height="{display_step_h}" rx="2" '
-                       f'fill="none" stroke="blue" stroke-width="0.2" stroke-dasharray="1,1"/>')
+            svg.append(
+                f'<rect x="{x - display_step_w / 2}" y="{y - display_step_h / 2}" '
+                f'width="{display_step_w}" height="{display_step_h}" rx="2" '
+                f'fill="none" stroke="blue" stroke-width="0.2" stroke-dasharray="1,1"/>'
+            )
             # Tape position
             svg.append(f'<circle cx="{x}" cy="{y}" r="1" fill="green" opacity="0.5"/>')
-            svg.append(f'<text x="{x-6}" y="{y+display_top_h/2+3}" font-size="2.5" fill="black">Display</text>')
+            svg.append(
+                f'<text x="{x - 6}" y="{y + display_top_h / 2 + 3}" font-size="2.5" fill="black">Display</text>'
+            )
 
         elif ptype == "disc":
             # Outer contour
-            svg.append(f'<circle cx="{x}" cy="{y}" r="{lightpipe_d/2}" '
-                       f'fill="none" stroke="blue" stroke-width="0.3"/>')
+            svg.append(
+                f'<circle cx="{x}" cy="{y}" r="{lightpipe_d / 2}" '
+                f'fill="none" stroke="blue" stroke-width="0.3"/>'
+            )
             # Tape position
-            svg.append(f'<circle cx="{x}" cy="{y}" r="0.5" fill="green" opacity="0.5"/>')
-            svg.append(f'<text x="{x-3}" y="{y+lightpipe_d/2+3}" font-size="2" fill="black">Disc</text>')
+            svg.append(
+                f'<circle cx="{x}" cy="{y}" r="0.5" fill="green" opacity="0.5"/>'
+            )
+            svg.append(
+                f'<text x="{x - 3}" y="{y + lightpipe_d / 2 + 3}" font-size="2" fill="black">Disc</text>'
+            )
 
     # Close mirror group
-    svg.append('</g>')
+    svg.append("</g>")
 
     # Legend (not mirrored)
     ly = height_mm - 8
-    svg.append(f'<text x="5" y="{ly}" font-size="3" fill="black">'
-               f'BOTTOM VIEW (tape side) — mirrored from cutting side</text>')
-    svg.append(f'<text x="5" y="{ly+4}" font-size="3" fill="black">'
-               f'Blue = cut lines | Green dots = tape positions | Print at 100% scale (1:1)</text>')
+    svg.append(
+        f'<text x="5" y="{ly}" font-size="3" fill="black">'
+        f"BOTTOM VIEW (tape side) — mirrored from cutting side</text>"
+    )
+    svg.append(
+        f'<text x="5" y="{ly + 4}" font-size="3" fill="black">'
+        f"Blue = cut lines | Green dots = tape positions | Print at 100% scale (1:1)</text>"
+    )
 
-    svg.append('</svg>')
-    return '\n'.join(svg)
+    svg.append("</svg>")
+    return "\n".join(svg)
 
 
 if __name__ == "__main__":

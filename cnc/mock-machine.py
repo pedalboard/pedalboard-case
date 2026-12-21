@@ -31,12 +31,12 @@ import time
 # Machine travel limits (machine coordinates, negative = below home)
 MACHINE_X_MAX = 220.0
 MACHINE_Y_MAX = 380.0
-MACHINE_Z_MAX = 95.0   # distance from Z home to Z limit
+MACHINE_Z_MAX = 95.0  # distance from Z home to Z limit
 
 # Default case position (center, machine coords)
 DEFAULT_CASE_CENTER_X = 110.0
 DEFAULT_CASE_CENTER_Y = 190.0
-DEFAULT_CASE_HALF_WIDTH = 113.8 / 2.0   # short axis (X)
+DEFAULT_CASE_HALF_WIDTH = 113.8 / 2.0  # short axis (X)
 DEFAULT_CASE_HALF_HEIGHT = 181.8 / 2.0  # long axis (Y)
 
 # Spoilboard (fixture plate) is elevated — not at machine Z limit
@@ -105,7 +105,9 @@ class MockMachine:
         nx = max(-1.0, min(1.0, nx))
         ny = max(-1.0, min(1.0, ny))
         # Cosine crown: positive Z = higher surface = probe triggers earlier
-        z_offset = self.crown * math.cos(math.pi * nx / 2.0) * math.cos(math.pi * ny / 2.0)
+        z_offset = (
+            self.crown * math.cos(math.pi * nx / 2.0) * math.cos(math.pi * ny / 2.0)
+        )
         return self.case_surface_z + z_offset
 
     def _rotated_edge(self, nominal_x, nominal_y, probe_axis, direction):
@@ -140,7 +142,9 @@ class MockMachine:
             # Edge Y in local coords: y = -half_height (Y- edge)
             edge_local_y = -DEFAULT_CASE_HALF_HEIGHT
             # Transform edge point back to machine coords at probe_x_local
-            edge_machine_y = cy + probe_x_local * sin_a + edge_local_y * math.cos(self.angle_rad)
+            edge_machine_y = (
+                cy + probe_x_local * sin_a + edge_local_y * math.cos(self.angle_rad)
+            )
             # Contact Y = edge + probe tip offset
             contact_y = edge_machine_y + PROBE_TIP_RADIUS * direction
             return contact_y
@@ -178,12 +182,15 @@ class MockMachine:
             cos_a = math.cos(-self.angle_rad)
             sin_a = math.sin(-self.angle_rad)
             # Probe Y in case-local coords
-            probe_y_local = ((self.pos[0] - self.case_center_x) * sin_a
-                             + (self.pos[1] - self.case_center_y) * cos_a)
+            probe_y_local = (self.pos[0] - self.case_center_x) * sin_a + (
+                self.pos[1] - self.case_center_y
+            ) * cos_a
             edge_local_x = -DEFAULT_CASE_HALF_WIDTH * direction
-            edge_machine_x = (self.case_center_x
-                              + edge_local_x * math.cos(self.angle_rad)
-                              - probe_y_local * math.sin(self.angle_rad))
+            edge_machine_x = (
+                self.case_center_x
+                + edge_local_x * math.cos(self.angle_rad)
+                - probe_y_local * math.sin(self.angle_rad)
+            )
             contact_x = edge_machine_x + PROBE_TIP_RADIUS * direction
             if direction > 0 and self.pos[0] < contact_x <= target:
                 contact[0] = contact_x
@@ -197,12 +204,15 @@ class MockMachine:
             cos_a = math.cos(-self.angle_rad)
             sin_a = math.sin(-self.angle_rad)
             # Probe X in case-local coords
-            probe_x_local = ((self.pos[0] - self.case_center_x) * cos_a
-                             - (self.pos[1] - self.case_center_y) * sin_a)
+            probe_x_local = (self.pos[0] - self.case_center_x) * cos_a - (
+                self.pos[1] - self.case_center_y
+            ) * sin_a
             edge_local_y = -DEFAULT_CASE_HALF_HEIGHT * direction
-            edge_machine_y = (self.case_center_y
-                              + probe_x_local * sin_a
-                              + edge_local_y * math.cos(self.angle_rad))
+            edge_machine_y = (
+                self.case_center_y
+                + probe_x_local * sin_a
+                + edge_local_y * math.cos(self.angle_rad)
+            )
             contact_y = edge_machine_y + PROBE_TIP_RADIUS * direction
             if direction > 0 and self.pos[1] < contact_y <= target:
                 contact[1] = contact_y
@@ -223,14 +233,19 @@ class MockMachine:
                 sin_a = math.sin(-self.angle_rad)
                 local_x = dx * cos_a - dy * sin_a
                 local_y = dx * sin_a + dy * cos_a
-                over_case = (abs(local_x) < DEFAULT_CASE_HALF_WIDTH and
-                             abs(local_y) < DEFAULT_CASE_HALF_HEIGHT)
+                over_case = (
+                    abs(local_x) < DEFAULT_CASE_HALF_WIDTH
+                    and abs(local_y) < DEFAULT_CASE_HALF_HEIGHT
+                )
 
                 if over_case:
                     surfaces.append(self._surface_z_at(self.pos[0], self.pos[1]))
                     # Touch plate sits on top of case surface when active
                     if self.touch_plate_active:
-                        surfaces.append(self._surface_z_at(self.pos[0], self.pos[1]) + self.touch_plate_thickness)
+                        surfaces.append(
+                            self._surface_z_at(self.pos[0], self.pos[1])
+                            + self.touch_plate_thickness
+                        )
 
                 # Check surfaces from top to bottom
                 for surface_z in sorted(surfaces, reverse=True):
@@ -332,7 +347,9 @@ class MockMachine:
             # Track Z probes to auto-activate touch plate on 2nd Z probe sequence
             if re.search(r"Z[+-]?\d", line, re.I):
                 self.z_probe_count += 1
-                if self.z_probe_count >= 4:  # spoilboard(2) + case surface(2) done; cutting tool probes
+                if (
+                    self.z_probe_count >= 4
+                ):  # spoilboard(2) + case surface(2) done; cutting tool probes
                     self.touch_plate_active = True
             triggered, cx, cy, cz = self._handle_probe(line)
             flag = "1" if triggered else "0"
@@ -351,7 +368,7 @@ class MockMachine:
             for axis_m in re.finditer(r"([XYZ])([+-]?\d+\.?\d*)", coords, re.I):
                 axis = axis_m.group(1).upper()
                 val = float(axis_m.group(2))
-                self.pos[["X","Y","Z"].index(axis)] = val
+                self.pos[["X", "Y", "Z"].index(axis)] = val
             responses.append("ok")
             return responses
 
@@ -405,8 +422,11 @@ def serve(machine, slave_fd, recorder=None, recorder_path=None):
             # Record all non-realtime G-code commands (skip ok/error responses
             # and non-motion commands that don't visualize well)
             skip_prefixes = ("ok", "error", "<", "[", "Grbl", "$", "G10", "M")
-            if (recorder is not None and cmd != "?"
-                    and not cmd.startswith(skip_prefixes)):
+            if (
+                recorder is not None
+                and cmd != "?"
+                and not cmd.startswith(skip_prefixes)
+            ):
                 recorder.append(cmd)
                 # Write incrementally so file is saved even on abrupt exit
                 with open(recorder_path, "a") as f:
@@ -422,24 +442,55 @@ def serve(machine, slave_fd, recorder=None, recorder_path=None):
 
 def main():
     p = argparse.ArgumentParser(description="GRBL/FluidNC machine simulator")
-    p.add_argument("--angle", type=float, default=0.0,
-                   help="Simulated case rotation angle in degrees (default: 0.0)")
-    p.add_argument("--offset-x", type=float, default=0.0,
-                   help="Case center X offset from nominal in mm (default: 0.0)")
-    p.add_argument("--offset-y", type=float, default=0.0,
-                   help="Case center Y offset from nominal in mm (default: 0.0)")
-    p.add_argument("--case-height", type=float, default=30.0,
-                   help="Case wall height in mm (default: 30.0)")
-    p.add_argument("--touch-plate", type=float, default=19.25,
-                   help="Touch plate thickness in mm (default: 19.25)")
-    p.add_argument("--crown", type=float, default=0.0,
-                   help="Surface crown height in mm — sinusoidal Z variation, "
-                        "highest at case centre, zero at edges (default: 0.0). "
-                        "Typical powder-coated die-cast case: 0.3–0.5mm.")
-    p.add_argument("--symlink", default=SYMLINK,
-                   help=f"Virtual port symlink path (default: {SYMLINK})")
-    p.add_argument("--save-gcode", type=str, default=None,
-                   help="Save all received G-code commands to this file for visualization (e.g. setup-path.nc)")
+    p.add_argument(
+        "--angle",
+        type=float,
+        default=0.0,
+        help="Simulated case rotation angle in degrees (default: 0.0)",
+    )
+    p.add_argument(
+        "--offset-x",
+        type=float,
+        default=0.0,
+        help="Case center X offset from nominal in mm (default: 0.0)",
+    )
+    p.add_argument(
+        "--offset-y",
+        type=float,
+        default=0.0,
+        help="Case center Y offset from nominal in mm (default: 0.0)",
+    )
+    p.add_argument(
+        "--case-height",
+        type=float,
+        default=30.0,
+        help="Case wall height in mm (default: 30.0)",
+    )
+    p.add_argument(
+        "--touch-plate",
+        type=float,
+        default=19.25,
+        help="Touch plate thickness in mm (default: 19.25)",
+    )
+    p.add_argument(
+        "--crown",
+        type=float,
+        default=0.0,
+        help="Surface crown height in mm — sinusoidal Z variation, "
+        "highest at case centre, zero at edges (default: 0.0). "
+        "Typical powder-coated die-cast case: 0.3–0.5mm.",
+    )
+    p.add_argument(
+        "--symlink",
+        default=SYMLINK,
+        help=f"Virtual port symlink path (default: {SYMLINK})",
+    )
+    p.add_argument(
+        "--save-gcode",
+        type=str,
+        default=None,
+        help="Save all received G-code commands to this file for visualization (e.g. setup-path.nc)",
+    )
     args = p.parse_args()
 
     machine = MockMachine(args)
@@ -458,7 +509,9 @@ def main():
     print(f"Mock machine started")
     print(f"  Virtual port: {slave_name}")
     print(f"  Symlink:      {args.symlink}")
-    print(f"  Case center:  X={machine.case_center_x:.1f} Y={machine.case_center_y:.1f}")
+    print(
+        f"  Case center:  X={machine.case_center_x:.1f} Y={machine.case_center_y:.1f}"
+    )
     print(f"  Angle:        {args.angle:.3f}°")
     print(f"  Case height:  {args.case_height}mm")
     print(f"  Crown:        {args.crown}mm")
@@ -466,7 +519,9 @@ def main():
         print(f"  Recording to: {args.save_gcode}")
         with open(args.save_gcode, "w") as f:
             f.write("; Setup path recorded by mock-machine.py\n")
-            f.write(f"; Angle: {args.angle}°  Offset: X={args.offset_x} Y={args.offset_y}\n")
+            f.write(
+                f"; Angle: {args.angle}°  Offset: X={args.offset_x} Y={args.offset_y}\n"
+            )
             f.write("G21\nG90\n\n")
     print(f"\nConnect with:")
     print(f"  python3 probe-setup.py --port {args.symlink}")

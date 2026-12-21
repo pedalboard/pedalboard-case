@@ -17,24 +17,38 @@ import sys
 from pathlib import Path
 
 
-DEFAULT_PCB = Path(__file__).parent.parent.parent / "pedalboard-display" / "pedalboard-display.kicad_pcb"
+DEFAULT_PCB = (
+    Path(__file__).parent.parent.parent
+    / "pedalboard-display"
+    / "pedalboard-display.kicad_pcb"
+)
 
 
 def parse_args():
-    p = argparse.ArgumentParser(description="Extract component positions from KiCad PCB")
-    p.add_argument("--pcb", type=Path, default=DEFAULT_PCB,
-                   help=f"Path to pedalboard-display PCB file (default: {DEFAULT_PCB})")
-    p.add_argument("--output", type=Path, default=Path(__file__).parent / "top-panel-coords.json",
-                   help="Output JSON file")
+    p = argparse.ArgumentParser(
+        description="Extract component positions from KiCad PCB"
+    )
+    p.add_argument(
+        "--pcb",
+        type=Path,
+        default=DEFAULT_PCB,
+        help=f"Path to pedalboard-display PCB file (default: {DEFAULT_PCB})",
+    )
+    p.add_argument(
+        "--output",
+        type=Path,
+        default=Path(__file__).parent / "top-panel-coords.json",
+        help="Output JSON file",
+    )
     return p.parse_args()
 
 
 def extract_footprints(pcb_path):
     """Extract footprint positions from KiCad PCB file."""
-    with open(pcb_path, 'r') as f:
+    with open(pcb_path, "r") as f:
         content = f.read()
 
-    lines = content.split('\n')
+    lines = content.split("\n")
     components = []
     current_fp = None
 
@@ -42,12 +56,14 @@ def extract_footprints(pcb_path):
         m = re.match(r'\t\(footprint "([^"]+)"', line)
         if m:
             current_fp = m.group(1)
-        elif current_fp and re.match(r'\t\t\(at ', line):
-            at_match = re.match(r'\t\t\(at ([\d.]+) ([\d.]+)(?:\s+([\d.-]+))?\)', line)
+        elif current_fp and re.match(r"\t\t\(at ", line):
+            at_match = re.match(r"\t\t\(at ([\d.]+) ([\d.]+)(?:\s+([\d.-]+))?\)", line)
             if at_match:
                 x, y = float(at_match.group(1)), float(at_match.group(2))
                 rot = float(at_match.group(3)) if at_match.group(3) else 0.0
-                components.append({"footprint": current_fp, "x": x, "y": y, "rotation": rot})
+                components.append(
+                    {"footprint": current_fp, "x": x, "y": y, "rotation": rot}
+                )
             current_fp = None
 
     return components
@@ -81,7 +97,7 @@ def classify_components(components):
         if "SK6812" in c["footprint"]:
             is_ring = False
             for cx, cy in all_centers:
-                dist = ((c["x"] - cx)**2 + (c["y"] - cy)**2)**0.5
+                dist = ((c["x"] - cx) ** 2 + (c["y"] - cy) ** 2) ** 0.5
                 if dist < 15:
                     is_ring = True
                     break
@@ -143,10 +159,12 @@ def main():
     for d in displays:
         for sx in [-1, 1]:
             for sy in [-1, 1]:
-                bezel_holes.append({
-                    "x": d["x"] + sx * features["bezel_hole_offset_x"],
-                    "y": d["y"] + sy * features["bezel_hole_offset_y"],
-                })
+                bezel_holes.append(
+                    {
+                        "x": d["x"] + sx * features["bezel_hole_offset_x"],
+                        "y": d["y"] + sy * features["bezel_hole_offset_y"],
+                    }
+                )
 
     output = {
         "_comment": "Auto-generated from pedalboard-display KiCad PCB. Do not edit manually.",
@@ -163,12 +181,15 @@ def main():
         },
     }
 
-    with open(args.output, 'w') as f:
+    with open(args.output, "w") as f:
         json.dump(output, f, indent=2)
 
-    print(f"Extracted: {len(buttons)} buttons, {len(encoders)} encoders, "
-          f"{len(displays)} displays, {len(single_leds)} single LEDs, "
-          f"{len(bezel_holes)} bezel holes", file=sys.stderr)
+    print(
+        f"Extracted: {len(buttons)} buttons, {len(encoders)} encoders, "
+        f"{len(displays)} displays, {len(single_leds)} single LEDs, "
+        f"{len(bezel_holes)} bezel holes",
+        file=sys.stderr,
+    )
     print(f"Written: {args.output}", file=sys.stderr)
 
 

@@ -16,15 +16,16 @@ except ImportError:
 
 # === TIMING ===
 
-TIMEOUT         = 90.0    # seconds — wait for probe response
-HOMING_TIMEOUT  = 120.0   # seconds — wait for homing cycle
+TIMEOUT = 90.0  # seconds — wait for probe response
+HOMING_TIMEOUT = 120.0  # seconds — wait for homing cycle
 
 # === PROBE FEEDS ===
 
-FEED_FAST  = 100.0   # mm/min — fast probe approach
-FEED_SLOW  =  20.0   # mm/min — slow probe (accurate)
+FEED_FAST = 100.0  # mm/min — fast probe approach
+FEED_SLOW = 20.0  # mm/min — slow probe (accurate)
 
 # === GRBL CONNECTION ===
+
 
 class GrblConnection:
     """Minimal GRBL/grblHAL serial protocol handler."""
@@ -95,7 +96,9 @@ class GrblConnection:
             if line.startswith("error"):
                 raise RuntimeError(f"GRBL error during probe: {line}")
         if ok_received and prb is None:
-            raise RuntimeError("Got 'ok' but no [PRB:] response — probe input may not be connected")
+            raise RuntimeError(
+                "Got 'ok' but no [PRB:] response — probe input may not be connected"
+            )
         raise TimeoutError("Timeout waiting for probe response")
 
     def feed_hold(self):
@@ -156,10 +159,20 @@ class GrblConnection:
                             self.conn.write(b"?\n")
                             time.sleep(0.3)
                             while self.conn.in_waiting:
-                                line2 = self.conn.readline().decode("ascii", errors="replace").strip()
+                                line2 = (
+                                    self.conn.readline()
+                                    .decode("ascii", errors="replace")
+                                    .strip()
+                                )
                                 if line2.startswith("<"):
-                                    if "Pn:" not in line2 or "P" not in line2.split("Pn:")[1].split("|")[0]:
-                                        print("    Probe released \u2713 — ready to probe")
+                                    if (
+                                        "Pn:" not in line2
+                                        or "P"
+                                        not in line2.split("Pn:")[1].split("|")[0]
+                                    ):
+                                        print(
+                                            "    Probe released \u2713 — ready to probe"
+                                        )
                                         return
                             time.sleep(0.2)
 
@@ -208,6 +221,7 @@ class GrblConnection:
 
 # === PROBE HELPERS ===
 
+
 def probe_edge_double(grbl, axis, direction, label):
     """Probe an edge with fast then slow approach.
 
@@ -236,7 +250,9 @@ def probe_edge_double(grbl, axis, direction, label):
             f"Probe fast/slow disagreement on {label}: "
             f"fast={fast_contact:.4f}, slow={slow_contact:.4f}, diff={agreement:.4f}mm"
         )
-    print(f"    {label} contact: {axis}={slow_contact:.4f} (agreement: {agreement:.4f}mm)")
+    print(
+        f"    {label} contact: {axis}={slow_contact:.4f} (agreement: {agreement:.4f}mm)"
+    )
     return slow_contact
 
 
@@ -319,9 +335,9 @@ def check_plausibility(label, value, expected, tolerance):
 
 def pause(msg, dry_run=False):
     """Print message and wait for user confirmation."""
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"  ACTION REQUIRED: {msg}")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
     if dry_run:
         print("  [dry-run: skipping]")
         return
