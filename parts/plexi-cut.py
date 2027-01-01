@@ -4,7 +4,7 @@ Generate G-code for cutting plexiglass parts in one job.
 
 Cuts from 2mm acrylic sheet (translucent black tea / smoke):
 - LED rings (ø24mm, stepped, ø14mm center hole)
-- Display windows (36.5×38.7mm, stepped, 2mm corner radius)
+- Display windows (44.2×38.4mm, stepped, 2mm corner radius)
 - Light pipe discs (ø6mm solid)
 
 Parts are laid out in rows with spacing between them.
@@ -60,10 +60,12 @@ led_ring_step_od = 22.0
 led_ring_center_d = 14.0
 step_depth = 1.0
 
-display_top_w = 36.5
-display_top_h = 38.7
-display_step_w = 34.1
-display_step_h = 36.3
+# Same size as display-window-flush.scad: recess 44.5 x 38.7 and opening
+# 42.5 x 36.7 in the case, minus 0.15 mm clearance per side
+display_top_w = 44.2
+display_top_h = 38.4
+display_step_w = 42.2
+display_step_h = 36.4
 
 lightpipe_d = 6.0
 
