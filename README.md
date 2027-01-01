@@ -16,7 +16,7 @@ The parts are created with openscad 2021.01
     <td><a href="./generated/side-panel-template.pdf">Side Panel Drill Template</a></td>
     <td>
        1:1 printable PDF for marking all side panel and back panel holes:
-       6 jack holes (10mm), 2 MIDI/3.5mm holes (6mm), USB-A slot (8mm drill),
+       6 jack holes (11.4mm), 2 MIDI/3.5mm holes (6mm), USB-A slot (8mm drill),
        and barrel jack (8mm). Align to top edge of case.
        Regenerate with <code>python3 parts/side-panel-template.py</code>.
     </td>
