@@ -26,8 +26,8 @@ The parts are created with openscad 2021.01
     <td><a href="./generated/display-cutout-template.pdf">Front Panel Cutting Template</a></td>
     <td>
        1:1 printable PDF for marking all front panel holes: 6 button holes (ø22.3mm),
-       2 encoder holes (ø22.3mm), 2 display cutouts (34.5×36.7mm), 2 light pipe holes (ø6mm),
-       and 8 bezel mount holes (ø4mm). Print at 100% scale on A4.
+       2 encoder holes (ø22.3mm), 2 display cutouts (36.7mm wide, 42.5mm high), 2 light pipe holes (ø6mm),
+       and 8 bezel mount holes (ø4mm, only for the version with the 3D printed bezel). Print at 100% scale on A4.
     </td>
     <td><img src="./generated/display-cutout-template.svg" width="200"/></td>
 </tr>
@@ -125,7 +125,7 @@ The parts are created with openscad 2021.01
     <td><a href="./parts/display-window-flush.scad">Display Window (flush mount)</a></td>
     <td>
        2mm plexiglass stepped rectangle for flush-mounted OLED display.
-       36.5×38.7mm top lip (1mm) sits in case recess, 34.1×36.3mm bottom (1mm) drops into
+       44.2×38.4mm top lip (1mm) sits in case recess, 42.2×36.4mm bottom (1mm) drops into
        display cutout. Solid window — display visible through plexiglass.
        2mm corner radius (4mm endmill). CNC cut from plexiglass sheet.
     </td>
