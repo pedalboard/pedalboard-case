@@ -230,6 +230,9 @@ are cut from 2mm acrylic sheet (translucent black tea / smoke).
 # Test cut (1 of each part)
 python3 parts/plexi-cut.py > generated/plexi-cut.nc
 
+# Single parts, e.g. one display window
+python3 parts/plexi-cut.py --rings 0 --windows 1 --discs 0 > generated/window.nc
+
 # Production (8 rings, 2 windows, 2 discs)
 python3 parts/plexi-cut.py --production > generated/plexi-production.nc
 ```

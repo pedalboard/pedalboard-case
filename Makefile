@@ -21,9 +21,6 @@ $(GEN)/%.png: $(SRC)/%.scad | $(GEN)
 
 gcode: ## Generate all CNC G-code
 	python3 parts/top-panel-gcode.py --origin center > $(GEN)/top-panel.nc
-	python3 parts/display-window-flush-gcode.py > $(GEN)/display-window-flush.nc
-	python3 parts/led-ring-flush-gcode.py > $(GEN)/led-ring-flush.nc
-	python3 parts/lightpipe-disc-gcode.py > $(GEN)/lightpipe-disc.nc
 	python3 parts/plexi-cut.py --production > $(GEN)/plexi-production.nc
 	python3 parts/plexi-cut.py > $(GEN)/plexi-cut.nc
 
