@@ -13,19 +13,14 @@ case_length = 188.0  # mm (long axis, back/front sides)
 case_width = 120.0  # mm (short axis, left/right sides)
 case_height = 37.0  # mm
 
-# PCB dimensions
-pcb_length = 174.0  # along case long axis
-pcb_width = 111.0  # along case short axis
+# The main board sits centered below the lid, aligned with the button holes.
+# KiCad coordinates of the board point in the middle of the case:
+pcb_center_x = 105.0
+pcb_center_y = 75.5
 
-# PCB offset from case inner wall
-# PCB sits against the back wall (no gap at back)
-offset_long = (case_length - pcb_length) / 2.0  # 7mm (centered on long axis)
-offset_short_back = 0.0  # PCB touches back wall
-offset_short_front = case_width - pcb_width  # 9mm gap at front
-
-# KiCad PCB origin
-kicad_origin_x = 20.0
-kicad_origin_y = 25.0
+# 6.35mm jacks (Neutrik NMJ6HCD2 or REAN NYS215)
+jack_hole = 11.4  # mm, leaves room for the insulating stepped washer (10.8mm)
+jack_axis_offset = 8.14  # mm from the footprint origin to the jack axis
 
 # Heights from case TOP (template aligns to top edge)
 # Using tested values from 3D drill jig, adjusted 0.5mm closer to top
@@ -49,26 +44,23 @@ usb_height_dim = 8.0  # mm (vertical)
 # Left/right sides: KiCad Y maps to position along the SHORT side (120mm)
 # Back: KiCad X maps to position along the LONG side (188mm)
 
-# Left side connectors (KiCad X ≈ 34.4, angle 180 = pointing left)
-# Position along short side = offset_short_back + (kicad_y - kicad_origin_y)
+# Left side jacks point left, their axis is above the origin (smaller Y)
 left_side_kicad_y = [50.0, 91.0, 111.2]  # J8, J20, J19
-left_side = []
-for ky in left_side_kicad_y:
-    pos = offset_short_back + (ky - kicad_origin_y)
-    left_side.append(pos)
+left_side = [
+    case_width / 2.0 + (ky - jack_axis_offset - pcb_center_y)
+    for ky in left_side_kicad_y
+]
 
-# Right side connectors (KiCad X ≈ 175.6, angle 0 = pointing right)
+# Right side jacks are rotated by 180 degrees, their axis is below the origin
 right_side_kicad_y = [33.8, 74.8, 95.0]  # J5, J18, J22
-right_side = []
-for ky in right_side_kicad_y:
-    pos = offset_short_back + (ky - kicad_origin_y)
-    right_side.append(pos)
+right_side = [
+    case_width / 2.0 + (ky + jack_axis_offset - pcb_center_y)
+    for ky in right_side_kicad_y
+]
 
-# Back connectors (KiCad Y ≈ 24-31, various X)
-# Position along long side = offset_long + (kicad_x - kicad_origin_x)
-# Mirror: looking at the back from outside, left/right is flipped from PCB view
+# Back connectors: KiCad X of the connector center
 back_connectors_kicad_x = {
-    "J10 USB": 53.1,
+    "J10 USB": 49.58,
 }
 
 # MIDI 3.5mm jacks: symmetric ±15mm from case center (validated with jig)
@@ -85,26 +77,25 @@ BARREL_POS_OUTSIDE = 39.0  # mm from left, looking from outside back
 
 # Hole data: (distance_from_left_edge, height, diameter, label)
 # Left side (strip = 120mm wide, looking from outside)
-# "from front" = from the front edge of the case
+# Distances are from the back edge of the case
 left_holes = [
-    (left_side[0], jack_height, 10, "J8"),
-    (left_side[1], jack_height, 10, "J20"),
-    (left_side[2], jack_height, 10, "J19"),
+    (left_side[0], jack_height, jack_hole, "J8"),
+    (left_side[1], jack_height, jack_hole, "J20"),
+    (left_side[2], jack_height, jack_hole, "J19"),
 ]
 
 # Right side (mirror of left — looking from outside, back is on opposite end)
 right_holes = [
-    (case_width - left_side[0], jack_height, 10, "J5"),
-    (case_width - left_side[1], jack_height, 10, "J18"),
-    (case_width - left_side[2], jack_height, 10, "J22"),
+    (case_width - right_side[0], jack_height, jack_hole, "J5"),
+    (case_width - right_side[1], jack_height, jack_hole, "J18"),
+    (case_width - right_side[2], jack_height, jack_hole, "J22"),
 ]
 
 # Back (looking from outside the back, left/right is mirrored from PCB)
 back_holes = []
 for label, kx in back_connectors_kicad_x.items():
-    pos_from_left_inside = offset_long + (kx - kicad_origin_x)
-    # Mirror: looking from outside back, left = case_length - pos
-    pos_from_left_outside = case_length - pos_from_left_inside
+    # Mirror: looking from outside back, left and right are swapped
+    pos_from_left_outside = case_length / 2.0 - (kx - pcb_center_x)
     if "USB" in label:
         back_holes.append((pos_from_left_outside, usb_height, 0, label))
 
@@ -116,11 +107,11 @@ back_holes.append((MIDI_2_POS_OUTSIDE, jack_35_height, 6, "J3 MIDI"))
 back_holes.append((BARREL_POS_OUTSIDE, jack_height, 8, "J7 PWR"))
 
 
-def svg_strip(holes, strip_length, strip_height, title, usb_slot=None):
+def svg_strip(holes, strip_length, strip_height, title, left_end, usb_slot=None):
     """Generate SVG for one side strip."""
     margin = 10
     w = strip_length + 2 * margin
-    h = strip_height + 2 * margin + 15  # extra for title
+    h = strip_height + margin + 17  # title above, notes below
 
     lines = []
     lines.append(f"<g>")
@@ -131,12 +122,12 @@ def svg_strip(holes, strip_length, strip_height, title, usb_slot=None):
 
     # Outline
     lines.append(
-        f'  <rect x="{margin}" y="{margin + 15}" width="{strip_length}" height="{strip_height}" '
+        f'  <rect x="{margin}" y="{margin + 8}" width="{strip_length}" height="{strip_height}" '
         f'fill="none" stroke="black" stroke-width="0.3"/>'
     )
 
     # Center line (horizontal, at middle height)
-    center_y = margin + 15 + strip_height / 2.0
+    center_y = margin + 8 + strip_height / 2.0
     lines.append(
         f'  <line x1="{margin}" y1="{center_y}" x2="{margin + strip_length}" y2="{center_y}" '
         f'stroke="gray" stroke-width="0.15" stroke-dasharray="2,2"/>'
@@ -149,18 +140,18 @@ def svg_strip(holes, strip_length, strip_height, title, usb_slot=None):
     # Center line (vertical, at middle of strip length)
     center_x = margin + strip_length / 2.0
     lines.append(
-        f'  <line x1="{center_x}" y1="{margin + 15}" x2="{center_x}" y2="{margin + 15 + strip_height}" '
+        f'  <line x1="{center_x}" y1="{margin + 8}" x2="{center_x}" y2="{margin + 8 + strip_height}" '
         f'stroke="gray" stroke-width="0.15" stroke-dasharray="2,2"/>'
     )
     lines.append(
-        f'  <text x="{center_x + 1}" y="{margin + 15 - 2}" '
+        f'  <text x="{center_x + 1}" y="{margin + 8 - 2}" '
         f'font-size="2" font-family="sans-serif" fill="gray">{strip_length / 2:.0f}mm</text>'
     )
 
     # Holes
     for dist, height, dia, label in holes:
         cx = margin + dist
-        cy = margin + 15 + height  # height measured from top
+        cy = margin + 8 + height  # height measured from top
 
         if dia == 0 and usb_slot:
             # USB-A rectangular slot — draw rectangle + two 8mm drill holes
@@ -225,16 +216,16 @@ def svg_strip(holes, strip_length, strip_height, title, usb_slot=None):
 
     # Edge labels
     lines.append(
-        f'  <text x="{margin - 1}" y="{margin + 15 + strip_height + 4}" '
+        f'  <text x="{margin - 1}" y="{margin + 8 + strip_height + 4}" '
         f'font-size="2.5" font-family="sans-serif">bottom edge</text>'
     )
     lines.append(
-        f'  <text x="{margin - 1}" y="{margin + 15 - 2}" '
+        f'  <text x="{margin - 1}" y="{margin + 8 - 2}" '
         f'font-size="2.5" font-family="sans-serif">top edge (align here)</text>'
     )
     lines.append(
-        f'  <text x="{margin}" y="{margin + 15 + strip_height + 8}" '
-        f'font-size="2" font-family="sans-serif" fill="gray">left = front of case</text>'
+        f'  <text x="{margin}" y="{margin + 8 + strip_height + 8}" '
+        f'font-size="2" font-family="sans-serif" fill="gray">left = {left_end} of case</text>'
     )
 
     lines.append(f"</g>")
@@ -247,22 +238,37 @@ total_height = 0
 max_width = 0
 
 strips = [
-    ("Left side (looking from outside)", left_holes, case_width, case_height, None),
-    ("Right side (looking from outside)", right_holes, case_width, case_height, None),
+    (
+        "Left side (looking from outside)",
+        left_holes,
+        case_width,
+        case_height,
+        "back",
+        None,
+    ),
+    (
+        "Right side (looking from outside)",
+        right_holes,
+        case_width,
+        case_height,
+        "front",
+        None,
+    ),
     (
         "Back (looking from outside)",
         back_holes,
         case_length,
         case_height,
+        "right side",
         (usb_width, usb_height_dim),
     ),
 ]
 
 y_offset = 0
-for title, holes, length, height, usb in strips:
-    part_lines, w, h = svg_strip(holes, length, height, title, usb_slot=usb)
+for title, holes, length, height, left_end, usb in strips:
+    part_lines, w, h = svg_strip(holes, length, height, title, left_end, usb_slot=usb)
     svg_parts.append((y_offset, part_lines))
-    y_offset += h + 5
+    y_offset += h + 2
     max_width = max(max_width, w)
 
 total_height = y_offset
