@@ -246,4 +246,4 @@ python3 parts/plexi-cut.py --production > generated/plexi-production.nc
 
 ## License
 
-[CERN-OHL-P-2.0](LICENSE.txt), for the parts designed in this project. It does not cover `1590DD.stp`, the case model by Hammond Manufacturing, and the [BOSL2](https://github.com/revarbat/BOSL2) library, which has its own license.
+[CERN-OHL-P-2.0](LICENSE.txt), for the parts designed in this project. It does not cover the [BOSL2](https://github.com/revarbat/BOSL2) library, which has its own license.
